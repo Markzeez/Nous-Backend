@@ -30,6 +30,10 @@ func main() {
 	chatRepo := repository.NewChatRepository(mongoClient)
 	ambulanceRepo := repository.NewAmbulanceRepository(mongoClient)
 	vitalsRepo := repository.NewVitalsRepository(mongoClient)
+	medicalRecordRepo := repository.NewMedicalRecordRepository(mongoClient)
+	labOrderRepo := repository.NewLabOrderRepository(mongoClient)
+	prescriptionRepo := repository.NewPrescriptionRepository(mongoClient)
+
 
 	// Initialize services
 	emailService := service.NewEmailService(cfg)
@@ -51,6 +55,9 @@ func main() {
 
 	ambulanceService := service.NewAmbulanceService(ambulanceRepo, userRepo)
 	vitalsService := service.NewVitalsService(vitalsRepo, userRepo)
+	medicalRecordService := service.NewMedicalRecordService(medicalRecordRepo, userRepo)
+	labOrderService := service.NewLabOrderService(labOrderRepo, userRepo)
+	prescriptionService := service.NewPrescriptionService(prescriptionRepo, userRepo)
 	adminService := service.NewAdminService(userRepo, postRepo, commentRepo, bookingRepo, matchRepo, ambulanceRepo)
 
 	// Initialize handlers
@@ -65,6 +72,9 @@ func main() {
 		AmbulanceService: ambulanceService,
 		VitalsService:    vitalsService,
 		AdminService:     adminService,
+		MedicalRecordService: medicalRecordService,
+		LabOrderService:      labOrderService,
+		PrescriptionService:  prescriptionService,
 		JWTSecret:        cfg.JWTSecret,
 	}
 
@@ -130,6 +140,30 @@ func main() {
 	mux.Handle("PATCH /api/vitals/{id}", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.UpdateVitals)))
 	mux.Handle("DELETE /api/vitals/{id}", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.DeleteVitals)))
 
+		// Medical Records (Notes / Reports)
+	mux.Handle("POST /api/medical-records", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.CreateMedicalRecord)))
+	mux.Handle("GET /api/medical-records", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.ListMedicalRecords)))
+	mux.Handle("GET /api/medical-records/{id}", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.GetMedicalRecord)))
+	mux.Handle("PATCH /api/medical-records/{id}", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.UpdateMedicalRecord)))
+	mux.Handle("DELETE /api/medical-records/{id}", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.DeleteMedicalRecord)))
+	mux.Handle("POST /api/medical-records/{id}/share", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.ShareMedicalRecord)))
+
+	// Lab Orders (Doctor -> Lab Scientist -> Doctor)
+	mux.Handle("POST /api/lab-orders", auth.Middleware(cfg.JWTSecret)(auth.RequireAnyRole(string(config.RoleDoctor), string(config.RoleAdmin))(http.HandlerFunc(handler.CreateLabOrder))))
+	mux.Handle("GET /api/lab-orders", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.ListLabOrders)))
+	mux.Handle("GET /api/lab-orders/{id}", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.GetLabOrder)))
+	mux.Handle("PATCH /api/lab-orders/{id}/claim", auth.Middleware(cfg.JWTSecret)(auth.RequireAnyRole(string(config.RoleLabScientist), string(config.RoleAdmin))(http.HandlerFunc(handler.ClaimLabOrder))))
+	mux.Handle("PATCH /api/lab-orders/{id}/result", auth.Middleware(cfg.JWTSecret)(auth.RequireAnyRole(string(config.RoleLabScientist), string(config.RoleAdmin))(http.HandlerFunc(handler.SubmitLabResult))))
+	mux.Handle("PATCH /api/lab-orders/{id}/cancel", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.CancelLabOrder)))
+
+	// Prescriptions (Doctor -> Pharmacist)
+	mux.Handle("POST /api/prescriptions", auth.Middleware(cfg.JWTSecret)(auth.RequireAnyRole(string(config.RoleDoctor), string(config.RoleAdmin))(http.HandlerFunc(handler.CreatePrescription))))
+	mux.Handle("GET /api/prescriptions", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.ListPrescriptions)))
+	mux.Handle("GET /api/prescriptions/{id}", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.GetPrescription)))
+	mux.Handle("PATCH /api/prescriptions/{id}/claim", auth.Middleware(cfg.JWTSecret)(auth.RequireAnyRole(string(config.RolePharmacist), string(config.RoleAdmin))(http.HandlerFunc(handler.ClaimPrescription))))
+	mux.Handle("PATCH /api/prescriptions/{id}/dispense", auth.Middleware(cfg.JWTSecret)(auth.RequireAnyRole(string(config.RolePharmacist), string(config.RoleAdmin))(http.HandlerFunc(handler.DispensePrescription))))
+	mux.Handle("PATCH /api/prescriptions/{id}/cancel", auth.Middleware(cfg.JWTSecret)(http.HandlerFunc(handler.CancelPrescription)))
+	
 	corsHandler := withCORS(cfg.FrontendURL, mux)
 
 	log.Printf("[server] listening on :%s", cfg.Port)

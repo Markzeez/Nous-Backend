@@ -8,22 +8,7 @@ import (
 
 	"medcon/internal/auth"
 	"medcon/internal/models"
-	"medcon/internal/service"
 )
-
-type Handler struct {
-	AuthService      *service.AuthService
-	UserService      *service.UserService
-	PostService      *service.PostService
-	CommentService   *service.CommentService
-	BookingService   *service.BookingService
-	MatchService     *service.MatchService
-	ChatService      *service.ChatService
-	AmbulanceService *service.AmbulanceService
-	VitalsService    *service.VitalsService
-	AdminService     *service.AdminService
-	JWTSecret        string
-}
 
 // ── Auth ──
 
@@ -327,7 +312,6 @@ func (h *Handler) GetPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Increment view count
 	h.PostService.IncrementViewCount(r.Context(), id)
 
 	auth.JSON(w, http.StatusOK, post)
@@ -364,7 +348,6 @@ func (h *Handler) DeletePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	id := r.PathValue("id")
-	// Check if admin
 	isAdmin := claims.AppRole() == "ADMIN"
 
 	if err := h.PostService.DeletePost(r.Context(), id, claims.UserID(), isAdmin); err != nil {
@@ -609,7 +592,6 @@ func (h *Handler) GetMessages(w http.ResponseWriter, r *http.Request) {
 		limit = 50
 	}
 
-	// This would use messageRepo - for now return empty
 	auth.JSON(w, http.StatusOK, map[string]interface{}{
 		"messages": []interface{}{},
 		"total":    0,
@@ -643,7 +625,6 @@ func (h *Handler) PostMessage(w http.ResponseWriter, r *http.Request) {
 		body.Type = "text"
 	}
 
-	// This would use messageRepo - for now return success
 	auth.JSON(w, http.StatusCreated, map[string]string{"message": "Message sent"})
 }
 
@@ -760,7 +741,6 @@ func (h *Handler) RequestPasswordReset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Always return success to prevent email enumeration
 	if err := h.AuthService.RequestPasswordReset(r.Context(), req.Email); err != nil {
 		auth.ErrorJSON(w, http.StatusInternalServerError, "Failed to process request")
 		return
@@ -814,19 +794,16 @@ func (h *Handler) CreateVitals(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate pain level range
 	if req.PainLevel != nil && (*req.PainLevel < 0 || *req.PainLevel > 10) {
 		auth.ErrorJSON(w, http.StatusBadRequest, "Pain level must be between 0 and 10")
 		return
 	}
 
-	// Validate oxygen saturation range
 	if req.OxygenSaturation != nil && (*req.OxygenSaturation < 0 || *req.OxygenSaturation > 100) {
 		auth.ErrorJSON(w, http.StatusBadRequest, "Oxygen saturation must be between 0 and 100")
 		return
 	}
 
-	// Validate blood pressure ranges
 	if req.BloodPressureSystolic != nil && (*req.BloodPressureSystolic < 30 || *req.BloodPressureSystolic > 300) {
 		auth.ErrorJSON(w, http.StatusBadRequest, "Systolic blood pressure must be between 30 and 300")
 		return
@@ -890,13 +867,11 @@ func (h *Handler) UpdateVitals(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate pain level range
 	if req.PainLevel != nil && (*req.PainLevel < 0 || *req.PainLevel > 10) {
 		auth.ErrorJSON(w, http.StatusBadRequest, "Pain level must be between 0 and 10")
 		return
 	}
 
-	// Validate oxygen saturation range
 	if req.OxygenSaturation != nil && (*req.OxygenSaturation < 0 || *req.OxygenSaturation > 100) {
 		auth.ErrorJSON(w, http.StatusBadRequest, "Oxygen saturation must be between 0 and 100")
 		return

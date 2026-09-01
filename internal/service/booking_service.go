@@ -7,6 +7,7 @@ import (
 
 	"medcon/internal/models"
 	"medcon/internal/repository"
+	
 )
 
 type BookingService struct {
