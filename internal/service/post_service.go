@@ -54,6 +54,9 @@ func (s *PostService) GetPost(ctx context.Context, id string) (*models.Post, err
 	if post == nil {
 		return nil, errors.New("post not found")
 	}
+	if post.Tags == nil {
+		post.Tags = []string{}
+	}
 
 	// Populate author
 	author, err := s.userRepo.GetByID(ctx, post.AuthorID)
@@ -112,6 +115,9 @@ func (s *PostService) ListPosts(ctx context.Context, query *models.PostListQuery
 
 	// Populate authors
 	for _, post := range posts {
+		if post.Tags == nil {
+			post.Tags = []string{}
+		}
 		author, err := s.userRepo.GetByID(ctx, post.AuthorID)
 		if err == nil && author != nil {
 			author.PasswordHash = ""

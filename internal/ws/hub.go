@@ -67,18 +67,18 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 	}
 
 	client := &Client{
-		UserID:   claims.ID,
-		Role:     string(claims.Role),
+		UserID:   claims.UserID(),
+		Role:     claims.Role,
 		Conn:     conn,
 		Hub:      h,
 		SendChan: make(chan []byte, 256),
 	}
 
 	h.mu.Lock()
-	h.clients[claims.ID] = client
+	h.clients[claims.UserID()] = client
 	h.mu.Unlock()
 
-	log.Printf("[WS] Connected: %s (%s)", claims.ID, claims.Role)
+	log.Printf("[WS] Connected: %s (%s)", claims.UserID(), claims.Role)
 
 	go client.writePump()
 	go client.readPump()

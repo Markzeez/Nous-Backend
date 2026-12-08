@@ -72,7 +72,7 @@ func Load() *Config {
 		SMTPPort:       getEnvInt("SMTP_PORT", 587),
 		SMTPUser:       getEnv("SMTP_USER", ""),
 		SMTPPass:       getEnv("SMTP_PASS", ""),
-		SMTPFrom:       getEnv("SMTP_FROM", "noreply@medconnect.com"),
+		SMTPFrom:       getEnv("SMTP_FROM", "noreply@NousAgent.com"),
 	}
 }
 

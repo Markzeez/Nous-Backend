@@ -10,11 +10,14 @@ import (
 type PostCategory string
 
 const (
-	PostCategoryGeneral      PostCategory = "GENERAL"
-	PostCategoryMedication   PostCategory = "MEDICATION"
-	PostCategorySymptom      PostCategory = "SYMPTOM"
-	PostCategoryMentalHealth PostCategory = "MENTAL_HEALTH"
-	PostCategoryOther        PostCategory = "OTHER"
+	PostCategoryGeneral       PostCategory = "GENERAL"
+	PostCategoryDrugRequest   PostCategory = "DRUG_REQUEST"
+	PostCategoryMedicalAdvice PostCategory = "MEDICAL_ADVICE"
+	PostCategoryAnnouncement  PostCategory = "ANNOUNCEMENT"
+	PostCategoryMedication    PostCategory = "MEDICATION"
+	PostCategorySymptom       PostCategory = "SYMPTOM"
+	PostCategoryMentalHealth  PostCategory = "MENTAL_HEALTH"
+	PostCategoryOther         PostCategory = "OTHER"
 )
 
 // PostStatus represents whether a community question has been answered
@@ -33,7 +36,7 @@ type Post struct {
 	Title      string       `json:"title" bson:"title"`
 	Content    string       `json:"content" bson:"content"`
 	Category   PostCategory `json:"category" bson:"category"`
-	Tags       []string     `json:"tags,omitempty" bson:"tags,omitempty"`
+	Tags       []string     `json:"tags" bson:"tags"`
 	DrugName   *string      `json:"drug_name,omitempty" bson:"drug_name,omitempty"`
 	Status     PostStatus   `json:"status" bson:"status"`
 	ViewCount  int64        `json:"view_count" bson:"view_count"`
@@ -48,6 +51,9 @@ type Post struct {
 // NewPost creates a new community post
 func NewPost(authorID, title, content string, category PostCategory, tags []string, drugName *string) *Post {
 	now := time.Now()
+	if tags == nil {
+		tags = []string{}
+	}
 	return &Post{
 		ID:        uuid.New().String(),
 		AuthorID:  authorID,

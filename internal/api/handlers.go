@@ -201,12 +201,15 @@ func (h *Handler) AdminListPosts(w http.ResponseWriter, r *http.Request) {
 		auth.ErrorJSON(w, http.StatusInternalServerError, "Failed to list posts")
 		return
 	}
+	if posts == nil {
+		posts = []*models.Post{}
+	}
 
-	auth.JSON(w, http.StatusOK, map[string]interface{}{
-		"posts": posts,
-		"total": total,
-		"page":  page,
-		"limit": limit,
+	auth.JSON(w, http.StatusOK, models.PostListResponse{
+		Data:  posts,
+		Total: total,
+		Page:  page,
+		Limit: limit,
 	})
 }
 
@@ -291,12 +294,15 @@ func (h *Handler) ListPosts(w http.ResponseWriter, r *http.Request) {
 		auth.ErrorJSON(w, http.StatusInternalServerError, "Failed to list posts")
 		return
 	}
+	if posts == nil {
+		posts = []*models.Post{}
+	}
 
-	auth.JSON(w, http.StatusOK, map[string]interface{}{
-		"posts": posts,
-		"total": total,
-		"page":  page,
-		"limit": limit,
+	auth.JSON(w, http.StatusOK, models.PostListResponse{
+		Data:  posts,
+		Total: total,
+		Page:  page,
+		Limit: limit,
 	})
 }
 
@@ -403,12 +409,15 @@ func (h *Handler) ListComments(w http.ResponseWriter, r *http.Request) {
 		auth.ErrorJSON(w, http.StatusInternalServerError, "Failed to list comments")
 		return
 	}
+	if comments == nil {
+		comments = []*models.Comment{}
+	}
 
-	auth.JSON(w, http.StatusOK, map[string]interface{}{
-		"comments": comments,
-		"total":    total,
-		"page":     page,
-		"limit":    limit,
+	auth.JSON(w, http.StatusOK, models.CommentListResponse{
+		Data:  comments,
+		Total: total,
+		Page:  page,
+		Limit: limit,
 	})
 }
 

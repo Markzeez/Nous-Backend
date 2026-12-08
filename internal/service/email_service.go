@@ -35,7 +35,7 @@ func (e *EmailService) SendPasswordResetEmail(toEmail, resetToken string) error 
 
 	resetLink := fmt.Sprintf("%s/auth/reset-password?token=%s", e.cfg.FrontendURL, resetToken)
 
-	subject := "MedConnect - Password Reset Request"
+	subject := "NousAgent - Password Reset Request"
 	body := fmt.Sprintf(`<!DOCTYPE html>
 <html>
 <head>
@@ -56,7 +56,7 @@ func (e *EmailService) SendPasswordResetEmail(toEmail, resetToken string) error 
 <body>
     <div class="container">
         <div class="header">
-            <h1>MedConnect</h1>
+            <h1>NousAgent</h1>
         </div>
         <div class="content">
             <h2>Password Reset Request</h2>
@@ -82,8 +82,8 @@ func (e *EmailService) SendPasswordResetEmail(toEmail, resetToken string) error 
             <div class="token"><strong>Reset Token:</strong> %s</div>
         </div>
         <div class="footer">
-            <p>This email was sent by MedConnect. If you didn't request this, no action is needed.</p>
-            <p>&copy; 2024 MedConnect. All rights reserved.</p>
+            <p>This email was sent by NousAgent. If you didn't request this, no action is needed.</p>
+            <p>&copy; 2024 NousAgent. All rights reserved.</p>
         </div>
     </div>
 </body>
@@ -99,7 +99,7 @@ func (e *EmailService) SendDoctorAvailableNotification(toEmail, patientName, doc
 		return nil
 	}
 
-	subject := "MedConnect - A Doctor is Now Available for You"
+	subject := "NousAgent - A Doctor is Now Available for You"
 	body := fmt.Sprintf(`<!DOCTYPE html>
 <html>
 <head>
@@ -118,7 +118,7 @@ func (e *EmailService) SendDoctorAvailableNotification(toEmail, patientName, doc
 <body>
     <div class="container">
         <div class="header">
-            <h1>MedConnect</h1>
+            <h1>NousAgent</h1>
         </div>
         <div class="content">
             <h2>Good news, %s!</h2>
@@ -137,8 +137,8 @@ func (e *EmailService) SendDoctorAvailableNotification(toEmail, patientName, doc
             <p>Book quickly — availability can change!</p>
         </div>
         <div class="footer">
-            <p>This email was sent by MedConnect.</p>
-            <p>&copy; 2024 MedConnect. All rights reserved.</p>
+            <p>This email was sent by NousAgent.</p>
+            <p>&copy; 2024 NousAgent. All rights reserved.</p>
         </div>
     </div>
 </body>
