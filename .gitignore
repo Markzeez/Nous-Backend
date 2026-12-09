@@ -17,6 +17,10 @@ go.work
 go.work.sum
 
 # Node / frontend
+node_modules/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
