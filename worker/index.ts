@@ -1,7 +1,12 @@
 import { Container } from "@cloudflare/containers";
+import type { DurableObjectState } from "@cloudflare/workers-types";
 
 interface Env {
-  API_CONTAINER: DurableObjectNamespace<BackendContainer>;
+  API_CONTAINER: {
+    getByName(name: string): {
+      fetch(request: Request): Promise<Response>;
+    };
+  };
   FRONTEND_URL: string;
   JWT_SECRET: string;
   MONGO_DB: string;
@@ -17,7 +22,7 @@ export class BackendContainer extends Container<Env> {
   defaultPort = 8080;
   enableInternet = true;
   pingEndpoint = "container/health";
-  sleepAfter = "10m";
+  sleepAfter = "2m";
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);

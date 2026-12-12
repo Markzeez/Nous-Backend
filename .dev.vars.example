@@ -1,3 +1,3 @@
-MONGO_URI=mongodb://admin:password@host.docker.internal:27017/?authSource=admin
-JWT_SECRET=replace-with-a-local-development-secret
-FRONTEND_URL=http://localhost:5173
+MONGO_URI=mongodb+srv://khadijahbalogun642_db_user:KkyrZ6BGmulCIIgy@medconnect.dquyjd3.mongodb.net/
+JWT_SECRET=8fK2mQ9xV7rL4pN6zT3wY5aB1cD8eG0hJ6kM9sX2vR7uP4qW
+FRONTEND_URL=https://nous-agent.vercel.app/
